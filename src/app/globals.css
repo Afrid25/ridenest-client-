@@ -39,23 +39,23 @@
    Primary blue shudhu main button, active link ar focus ring e */
 :root {
   --background: #f6f7f9;
-  --foreground: #0f1b2d;
+  --foreground: #101827;
   --card: #ffffff;
-  --card-foreground: #0f1b2d;
+  --card-foreground: #101827;
   --popover: #ffffff;
-  --popover-foreground: #0f1b2d;
-  --primary: #1d4ed8;
+  --popover-foreground: #101827;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #eef1f5;
-  --secondary-foreground: #0f1b2d;
+  --secondary-foreground: #101827;
   --muted: #eef1f5;
   --muted-foreground: #5b6678;
   --accent: #eef1f5;
-  --accent-foreground: #0f1b2d;
+  --accent-foreground: #101827;
   --destructive: #b91c1c;
   --border: #e2e6ec;
   --input: #e2e6ec;
-  --ring: #1d4ed8;
+  --ring: #2563eb;
   --radius: 0.625rem;
 }
 
