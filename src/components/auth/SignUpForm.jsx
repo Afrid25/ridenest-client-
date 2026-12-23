@@ -1,36 +1,38 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import FormField from "@/components/shared/FormField";
+import FormError from "@/components/shared/FormError";
 import PasswordInput from "@/components/auth/PasswordInput";
 import RoleSelect from "@/components/auth/RoleSelect";
 import GoogleButton from "@/components/auth/GoogleButton";
-import OrDivider from "@/components/auth/OrDivider";
-import AuthNotice from "@/components/auth/AuthNotice";
+import useAuthSubmit from "@/components/auth/useAuthSubmit";
 import { signUpSchema } from "@/lib/validation/authSchemas";
 
-export default function SignUpForm() {
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+export default function SignUpForm({ redirectTo }) {
   const {
     register,
     handleSubmit,
+    setError,
+    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", email: "", password: "", role: "customer" },
   });
+  const { sendAuthRequest, isSending, formError } = useAuthSubmit({ redirectTo, setFieldError: setError });
 
-  // Validation pass korle ba Google button e click korle chole. Server nai, tai shudhu message dekhai
-  const showNotice = () => setHasSubmitted(true);
+  const handleValidSubmit = (values) => sendAuthRequest("/auth/register", values);
+  // Google diye notun account hole jei role select kora ache seta jay. Purono account e server eta ignore kore
+  const handleGoogleCredential = (credential) =>
+    sendAuthRequest("/auth/google", { credential, role: getValues("role") });
 
   return (
-    <form onSubmit={handleSubmit(showNotice)} noValidate className="space-y-4">
-      <GoogleButton onClick={showNotice} />
-      <OrDivider />
+    <form onSubmit={handleSubmit(handleValidSubmit)} noValidate className="space-y-4">
+      <GoogleButton onCredential={handleGoogleCredential} />
 
       <FormField id="name" label="Full name" error={errors.name?.message}>
         <Input
@@ -67,9 +69,9 @@ export default function SignUpForm() {
 
       <RoleSelect error={errors.role?.message} registerProps={register("role")} />
 
-      <AuthNotice isVisible={hasSubmitted} />
-      <Button type="submit" size="lg" className="h-10 w-full">
-        Create account
+      <FormError message={formError} />
+      <Button type="submit" size="lg" className="h-10 w-full" disabled={isSending}>
+        {isSending ? "Creating account..." : "Create account"}
       </Button>
     </form>
   );

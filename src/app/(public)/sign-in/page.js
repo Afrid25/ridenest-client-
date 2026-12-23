@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }) {
       switchLabel="Create an account"
       switchHref={buildAuthLink("/sign-up", safeRedirect)}
     >
-      <SignInForm />
+      <SignInForm redirectTo={safeRedirect} />
     </AuthCard>
   );
 }

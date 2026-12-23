@@ -1,32 +1,33 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import FormField from "@/components/shared/FormField";
+import FormError from "@/components/shared/FormError";
 import PasswordInput from "@/components/auth/PasswordInput";
 import GoogleButton from "@/components/auth/GoogleButton";
-import OrDivider from "@/components/auth/OrDivider";
-import AuthNotice from "@/components/auth/AuthNotice";
+import useAuthSubmit from "@/components/auth/useAuthSubmit";
 import { signInSchema } from "@/lib/validation/authSchemas";
 
-export default function SignInForm() {
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+// redirectTo: page theke ashe, already safe kora
+export default function SignInForm({ redirectTo }) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
+  const { sendAuthRequest, isSending, formError } = useAuthSubmit({ redirectTo, setFieldError: setError });
 
-  // Validation pass korle ba Google button e click korle chole. Server nai, tai shudhu message dekhai
-  const showNotice = () => setHasSubmitted(true);
+  // Client validation pass korle server e jay
+  const handleValidSubmit = (values) => sendAuthRequest("/auth/login", values);
+  const handleGoogleCredential = (credential) => sendAuthRequest("/auth/google", { credential });
 
   return (
-    <form onSubmit={handleSubmit(showNotice)} noValidate className="space-y-4">
-      <GoogleButton onClick={showNotice} />
-      <OrDivider />
+    <form onSubmit={handleSubmit(handleValidSubmit)} noValidate className="space-y-4">
+      <GoogleButton onCredential={handleGoogleCredential} />
 
       <FormField id="email" label="Email" error={errors.email?.message}>
         <Input
@@ -50,9 +51,9 @@ export default function SignInForm() {
         />
       </FormField>
 
-      <AuthNotice isVisible={hasSubmitted} />
-      <Button type="submit" size="lg" className="h-10 w-full">
-        Sign in
+      <FormError message={formError} />
+      <Button type="submit" size="lg" className="h-10 w-full" disabled={isSending}>
+        {isSending ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );
