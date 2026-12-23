@@ -1,16 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import FormField from "@/components/shared/FormField";
-import AuthNotice from "@/components/auth/AuthNotice";
+import FormError from "@/components/shared/FormError";
+import BookedDays from "@/components/bookings/BookedDays";
 import { bookingSchema } from "@/lib/validation/bookingSchema";
-import { MAX_RENTAL_DAYS, countRentalDays, getTodayInDhaka } from "@/lib/bookingDates";
+import { MAX_RENTAL_DAYS, countRentalDays, findBookedDaysInRange, getTodayInDhaka } from "@/lib/bookingDates";
 import { rentalModeLabels } from "@/lib/data/rentalModes";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
+import { showServerError } from "@/lib/formErrors";
+import { api } from "@/lib/api";
+import useApiData from "@/lib/useApiData";
 
 // Din ta valid range e (1 theke 30) thakle number dey, noile null. Estimate shudhu tokhon dekhai
 function getValidDayCount(startDate, endDate) {
@@ -19,11 +24,18 @@ function getValidDayCount(startDate, endDate) {
   return days <= MAX_RENTAL_DAYS ? days : null;
 }
 
-export default function BookingForm({ pricePerDay, rentalModes }) {
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+// Sudhu customer ei form dekhe (BookingPanel ta check kore)
+export default function BookingForm({ vehicleId, pricePerDay, rentalModes }) {
+  const router = useRouter();
+  const [isSending, setIsSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const bookedDaysData = useApiData(`/vehicles/${vehicleId}/booked-days`, []);
+  const bookedDays = bookedDaysData.data;
+
   const {
     register,
     handleSubmit,
+    setError,
     control,
     formState: { errors },
   } = useForm({
@@ -36,15 +48,29 @@ export default function BookingForm({ pricePerDay, rentalModes }) {
   const dayCount = getValidDayCount(startDate, endDate);
   const estimatedTotal = dayCount ? dayCount * pricePerDay : null;
 
-  // Validation pass korle chole. Server nai, tai booking toiri hoy na, shudhu message dekhai
-  const handleValidSubmit = () => setHasSubmitted(true);
+  const handleValidSubmit = async (values) => {
+    // Booked din porle server e jawar age-i bolei dei. Server tao abar check kore
+    const clashingDays = findBookedDaysInRange(bookedDays, values.startDate, values.endDate);
+    if (clashingDays.length > 0) {
+      setError("startDate", { message: `These days are already booked: ${clashingDays.map(formatDate).join(", ")}` });
+      return;
+    }
+
+    setIsSending(true);
+    setFormError("");
+    try {
+      const result = await api("/bookings", { method: "POST", body: { vehicleId, ...values } });
+      router.push(`/dashboard/customer/bookings/${result.data._id}`);
+    } catch (error) {
+      setFormError(showServerError(error, setError));
+      // 409 mane kew age book korechhe, tai din gulo abar ani
+      if (error.status === 409) bookedDaysData.reload();
+      setIsSending(false);
+    }
+  };
 
   return (
-    <form
-      onSubmit={handleSubmit(handleValidSubmit)}
-      noValidate
-      className="space-y-4 rounded-xl border bg-card p-4 sm:p-5"
-    >
+    <form onSubmit={handleSubmit(handleValidSubmit)} noValidate className="space-y-4 rounded-xl border bg-card p-4 sm:p-5">
       <h2 className="text-lg font-semibold">Book this vehicle</h2>
 
       <fieldset className="space-y-1.5">
@@ -61,6 +87,8 @@ export default function BookingForm({ pricePerDay, rentalModes }) {
           ))}
         </div>
       </fieldset>
+
+      <BookedDays days={bookedDays} status={bookedDaysData.status} onRetry={bookedDaysData.reload} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="startDate" label="Start date" error={errors.startDate?.message}>
@@ -99,9 +127,9 @@ export default function BookingForm({ pricePerDay, rentalModes }) {
         </div>
       )}
 
-      <AuthNotice isVisible={hasSubmitted} />
-      <Button type="submit" size="lg" className="h-10 w-full">
-        Book now
+      <FormError message={formError} />
+      <Button type="submit" size="lg" className="h-10 w-full" disabled={isSending}>
+        {isSending ? "Booking..." : "Book now"}
       </Button>
     </form>
   );

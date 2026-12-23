@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import VehicleGallery from "@/components/vehicles/VehicleGallery";
 import VehicleInfo from "@/components/vehicles/VehicleInfo";
-import BookingForm from "@/components/vehicles/BookingForm";
+import BookingPanel from "@/components/bookings/BookingPanel";
 import { getVehicleById } from "@/lib/vehicles";
 
 // Tab er title e gari r nam dekhanor jonno
@@ -24,7 +24,7 @@ export default async function VehicleDetailsPage({ params }) {
         <VehicleGallery images={vehicle.images} title={vehicle.title} />
         <div className="space-y-6">
           <VehicleInfo vehicle={vehicle} />
-          <BookingForm pricePerDay={vehicle.pricePerDay} rentalModes={vehicle.rentalModes} />
+          <BookingPanel vehicleId={vehicle._id} pricePerDay={vehicle.pricePerDay} rentalModes={vehicle.rentalModes} />
         </div>
       </div>
     </div>
