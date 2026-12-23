@@ -10,7 +10,7 @@ export const mockVehicles = [
     ...baseVehicle, _id: "v01", category: "car", title: "Toyota Axio 2018", brand: "Toyota",
     location: "Dhaka", year: 2018, pricePerDay: 3500, rentalModes: ["self_drive", "with_driver"],
     description: "Clean and comfortable sedan, good for family trips.",
-    images: [photo("1621007947382-bb3c3994e3fb")], createdAt: "2026-12-20T10:00:00.000Z",
+    images: [photo("1621007947382-bb3c3994e3fb"), photo("1581862142388-23e1c52ca091"), photo("1546545817-27f0fb006153")], createdAt: "2026-12-20T10:00:00.000Z",
   },
   {
     ...baseVehicle, _id: "v02", category: "car", title: "Toyota Allion 2017", brand: "Toyota",
@@ -58,7 +58,7 @@ export const mockVehicles = [
     ...baseVehicle, _id: "v09", category: "bike", title: "Yamaha R15 V3", brand: "Yamaha",
     location: "Dhaka", year: 2021, pricePerDay: 1800, rentalModes: ["self_drive"],
     description: "Sporty 155cc bike with a sharp look.",
-    images: [photo("1568772585407-9361f9bf3a87")], createdAt: "2026-12-12T10:00:00.000Z",
+    images: [photo("1568772585407-9361f9bf3a87"), photo("1645818702734-f4e522a3982e")], createdAt: "2026-12-12T10:00:00.000Z",
   },
   {
     ...baseVehicle, _id: "v10", category: "bike", title: "Suzuki Gixxer SF", brand: "Suzuki",
