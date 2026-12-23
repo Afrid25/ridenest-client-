@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { buttonVariants } from "@/components/ui/button";
 import Logo from "@/components/shared/Logo";
 import MobileMenu from "@/components/navbar/MobileMenu";
+import NavAuthActions from "@/components/navbar/NavAuthActions";
 import { navLinks, isActiveLink } from "@/lib/data/navLinks";
 import { cn } from "@/lib/utils";
 
@@ -44,16 +44,8 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/sign-in"
-            className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "text-white")}
-          >
-            Sign in
-          </Link>
-          <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
-            Sign up
-          </Link>
+        <div className="hidden md:block">
+          <NavAuthActions />
         </div>
 
         <MobileMenu />

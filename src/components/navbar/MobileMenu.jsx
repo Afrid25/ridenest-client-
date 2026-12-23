@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import NavAuthActions from "@/components/navbar/NavAuthActions";
 import { navLinks, isActiveLink } from "@/lib/data/navLinks";
 import { cn } from "@/lib/utils";
 
@@ -71,21 +71,8 @@ export default function MobileMenu() {
             ))}
           </ul>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Link
-              href="/sign-in"
-              onClick={closeMenu}
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-10")}
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/sign-up"
-              onClick={closeMenu}
-              className={cn(buttonVariants({ size: "lg" }), "h-10")}
-            >
-              Sign up
-            </Link>
+          <div className="mt-4">
+            <NavAuthActions isMobile onNavigate={closeMenu} />
           </div>
         </div>
       )}
