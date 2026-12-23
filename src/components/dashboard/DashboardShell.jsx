@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ export default function DashboardShell({ children }) {
   const { user, loading, logout } = useAuth();
   // Mobile drawer khola ache kina
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // Logout cholche kina. Logout e user null hoy, tokhon "user nai" mone kore sign-in e na pathai
+  const isLoggingOutRef = useRef(false);
 
   // URL er 3rd part e role thake: /dashboard/customer/... -> "customer"
   const pathRole = pathname.split("/")[2];
@@ -24,7 +26,7 @@ export default function DashboardShell({ children }) {
 
   useEffect(() => {
     // Loading e redirect korle reload dile logged in user o baire chole jay
-    if (loading) return;
+    if (loading || isLoggingOutRef.current) return;
 
     if (!user) {
       router.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
@@ -37,8 +39,12 @@ export default function DashboardShell({ children }) {
   const closeDrawer = () => setIsDrawerOpen(false);
 
   const handleLogout = async () => {
-    await logout();
-    router.push("/");
+    isLoggingOutRef.current = true;
+    try {
+      await logout();
+    } finally {
+      router.replace("/");
+    }
   };
 
   if (loading || !isInOwnArea) return <DashboardSkeleton />;
