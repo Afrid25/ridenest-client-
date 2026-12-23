@@ -1,9 +1,23 @@
-// ?redirect= er value shudhu nijer site er path hote parbe.
-// "//evil.com" ba "https://..." dile onno site e pathiye dewa jay, tai oita fela dei
+// ?redirect= er value shudhu nijer site er allowed path hote parbe.
+// Shudhu string check korle "/\\evil.com" pass kore jay, karon browser "\\" ke "/" bhabe.
+// Tai browser er moto new URL() diye parse kori, tarpor origin ar path dui-i check kori
+const ALLOWED_PATHS = ["/dashboard", "/vehicles"];
+const FAKE_ORIGIN = "http://localhost";
+
 export function getSafeRedirect(value) {
   if (typeof value !== "string") return "";
-  if (!value.startsWith("/") || value.startsWith("//")) return "";
-  return value;
+
+  try {
+    const url = new URL(value, FAKE_ORIGIN);
+    if (url.origin !== FAKE_ORIGIN) return "";
+
+    const isAllowedPath = ALLOWED_PATHS.some(
+      (path) => url.pathname === path || url.pathname.startsWith(`${path}/`)
+    );
+    return isAllowedPath ? url.pathname + url.search : "";
+  } catch {
+    return "";
+  }
 }
 
 // Sign in <-> sign up er moddhe jawar link, redirect value soho
