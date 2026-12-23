@@ -1,79 +1,41 @@
-import { mockVehicles } from "@/lib/data/mockVehicles";
+// Public vehicle data. Ei duto function server component e chole, tai browser er "/api" na,
+// sorasori API_URL e call kori. cache: "no-store" mane shob somoy notun data
+const API_URL = process.env.API_URL ?? "http://localhost:5000";
 
-// Server ready hole ei duto function er bhitor fetch diye bodle dibo, component e kono change lagbe na.
-// Rules database/SEARCH_FILTER_SORT_PAGINATION.md er moto
+// Shudhu ei query gulo server e pathai. Baki URL param ignore
+const QUERY_KEYS = ["search", "category", "minPrice", "maxPrice", "sort", "page", "limit"];
 
-const DEFAULT_LIMIT = 12;
-const MAX_LIMIT = 24;
-const CATEGORIES = ["car", "bike"];
-
-const sorters = {
-  latest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  price_asc: (a, b) => a.pricePerDay - b.pricePerDay,
-  price_desc: (a, b) => b.pricePerDay - a.pricePerDay,
-};
-
-// URL er value shob string, tai number banai. Thik na hole undefined
-function toWholeNumber(value, minimum) {
-  const number = Number(value);
-  if (value === undefined || value === "" || !Number.isInteger(number) || number < minimum) {
-    return undefined;
-  }
-  return number;
+// Server er error theke user ke dekhanor message. Field error thakle prothom ta (jemon minPrice > maxPrice)
+function getErrorMessage(result) {
+  const firstFieldError = Object.values(result?.errors ?? {})[0];
+  return firstFieldError ?? result?.message ?? "Could not load vehicles. Please try again.";
 }
 
-// Query value gulo clean kore ek jaygay rakhi
-function parseParams(params = {}) {
-  const search = String(params.search ?? "").trim().slice(0, 50).toLowerCase();
-  const limit = Math.min(toWholeNumber(params.limit, 1) ?? DEFAULT_LIMIT, MAX_LIMIT);
-
-  return {
-    search,
-    category: CATEGORIES.includes(params.category) ? params.category : undefined,
-    minPrice: toWholeNumber(params.minPrice, 0),
-    maxPrice: toWholeNumber(params.maxPrice, 0),
-    sort: sorters[params.sort] ? params.sort : "latest",
-    page: toWholeNumber(params.page, 1) ?? 1,
-    limit,
-  };
+async function requestVehicles(path) {
+  const response = await fetch(`${API_URL}/api/vehicles${path}`, { cache: "no-store" });
+  // Server dead hole HTML ashte pare, tai json fail korle null
+  const result = await response.json().catch(() => null);
+  return { response, result };
 }
 
-function matchesFilters(vehicle, { search, category, minPrice, maxPrice }) {
-  if (vehicle.status !== "published") return false;
-  if (category && vehicle.category !== category) return false;
-  if (minPrice !== undefined && vehicle.pricePerDay < minPrice) return false;
-  if (maxPrice !== undefined && vehicle.pricePerDay > maxPrice) return false;
-  if (!search) return true;
-
-  const searchableText = `${vehicle.title} ${vehicle.brand} ${vehicle.location}`.toLowerCase();
-  return searchableText.includes(search);
-}
-
-// Response shape API er moto: { data, meta }
-export async function getVehicles(params) {
-  const query = parseParams(params);
-
-  // Server o ei case e 400 dey
-  if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
-    throw new Error("Minimum price cannot be higher than maximum price.");
+// Response shape: { data, meta }. Error hole throw kori, error.js ta dekhay
+export async function getVehicles(params = {}) {
+  const query = new URLSearchParams();
+  for (const key of QUERY_KEYS) {
+    if (typeof params[key] === "string" && params[key] !== "") query.set(key, params[key]);
   }
 
-  const matched = mockVehicles.filter((vehicle) => matchesFilters(vehicle, query)).sort(sorters[query.sort]);
-  const start = (query.page - 1) * query.limit;
+  const { response, result } = await requestVehicles(`?${query.toString()}`);
+  if (!response.ok || !result?.success) throw new Error(getErrorMessage(result));
 
-  return {
-    data: matched.slice(start, start + query.limit),
-    meta: {
-      page: query.page,
-      limit: query.limit,
-      total: matched.length,
-      totalPages: Math.ceil(matched.length / query.limit),
-    },
-  };
+  return { data: result.data, meta: result.meta };
 }
 
-// Details page (Milestone 4) e lagbe. Na paile null, page tokhon notFound() dekhabe
+// Na paile null, page tokhon notFound() dekhay. Onno error hole throw
 export async function getVehicleById(id) {
-  const vehicle = mockVehicles.find((item) => item._id === id && item.status === "published");
-  return vehicle ?? null;
+  const { response, result } = await requestVehicles(`/${encodeURIComponent(id)}`);
+  if (response.status === 404) return null;
+  if (!response.ok || !result?.success) throw new Error(getErrorMessage(result));
+
+  return result.data;
 }
