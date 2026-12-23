@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import VehicleForm from "@/components/owner/VehicleForm";
 import VehicleFormPage from "@/components/owner/VehicleFormPage";
-import useMyVehicles from "@/components/owner/useMyVehicles";
+import useApiData from "@/lib/useApiData";
 import { api } from "@/lib/api";
 
 export default function EditVehicleScreen({ vehicleId }) {
   const router = useRouter();
-  const { vehicles, status, errorMessage, reload } = useMyVehicles();
+  const { data: vehicles, status, errorMessage, reload } = useApiData("/vehicles/mine", []);
 
   // Hidden vehicle public API te pai na, tai owner er nijer list (/mine) theke khuji
   const vehicle = vehicles.find((item) => item._id === vehicleId);

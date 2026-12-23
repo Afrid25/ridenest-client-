@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import OwnerVehicleRow from "@/components/owner/OwnerVehicleRow";
-import DeleteVehicleDialog from "@/components/owner/DeleteVehicleDialog";
-import useMyVehicles from "@/components/owner/useMyVehicles";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import useApiData from "@/lib/useApiData";
 import { api } from "@/lib/api";
 
 export default function OwnerVehicleList() {
-  const { vehicles, setVehicles, status, errorMessage, reload } = useMyVehicles();
+  const { data: vehicles, setData: setVehicles, status, errorMessage, reload } = useApiData("/vehicles/mine", []);
   // Kon vehicle e hide/publish cholche (button disable korar jonno)
   const [busyVehicleId, setBusyVehicleId] = useState(null);
   const [actionError, setActionError] = useState("");
@@ -111,9 +111,13 @@ export default function OwnerVehicleList() {
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
       {renderBody()}
 
-      <DeleteVehicleDialog
-        vehicle={vehicleToDelete}
-        isDeleting={isDeleting}
+      <ConfirmDialog
+        isOpen={Boolean(vehicleToDelete)}
+        title="Delete this vehicle?"
+        description={`${vehicleToDelete?.title ?? "This vehicle"} will be removed permanently. You cannot undo this. If it has active bookings, hide it instead.`}
+        confirmLabel="Delete"
+        workingLabel="Deleting..."
+        isWorking={isDeleting}
         errorMessage={deleteError}
         onConfirm={handleConfirmDelete}
         onClose={closeDeleteDialog}
