@@ -28,6 +28,8 @@ export default function CustomerBookingActions({ booking, onChanged }) {
   const [openDialog, setOpenDialog] = useState(null);
   const [isWorking, setIsWorking] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isPaying, setIsPaying] = useState(false);
+  const [payErrorMessage, setPayErrorMessage] = useState("");
 
   const canPay = booking.status === "pending" && booking.paymentStatus === "unpaid";
   const canEdit = booking.status === "pending";
@@ -61,14 +63,28 @@ export default function CustomerBookingActions({ booking, onChanged }) {
     }
   };
 
+  // Server theke gateway er link ane, tarpor browser sheikhane niye jay. Shofol hole isPaying true-i thake (page chhere jay)
+  const handlePay = async () => {
+    setIsPaying(true);
+    setPayErrorMessage("");
+    try {
+      const result = await api("/payments/init", { method: "POST", body: { bookingId: booking._id } });
+      window.location.href = result.data.gatewayUrl;
+    } catch (error) {
+      // 409 hole hold shesh, 502 hole gateway somossa: server er message-i dekhai
+      setPayErrorMessage(error.message);
+      setIsPaying(false);
+    }
+  };
+
   const confirmText = confirmTexts[openDialog] ?? confirmTexts.cancel;
 
   return (
     <div className="mt-2 space-y-2">
       <div className="flex flex-wrap gap-2">
         {canPay && (
-          <Button type="button" size="lg" disabled>
-            Pay now
+          <Button type="button" size="lg" disabled={isPaying} onClick={handlePay}>
+            {isPaying ? "Opening payment..." : "Pay now"}
           </Button>
         )}
         {canEdit && (
@@ -87,7 +103,11 @@ export default function CustomerBookingActions({ booking, onChanged }) {
           </Button>
         )}
       </div>
-      {canPay && <p className="text-xs text-muted-foreground">Payment is coming next.</p>}
+      {payErrorMessage && (
+        <p role="alert" className="text-sm text-destructive">
+          {payErrorMessage}
+        </p>
+      )}
 
       <EditDatesDialog booking={booking} isOpen={openDialog === "edit"} onSaved={handleSaved} onClose={closeDialog} />
       <ConfirmDialog
