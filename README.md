@@ -48,8 +48,8 @@ Nobody can register as admin. The first admin is created by the server's seed sc
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@ridenest.com | TODO |
-| Owner | owner@ridenest.com | TODO |
+| Admin | admin@ridenest.com | `AdminRideNest@frid00.` |
+| Owner | owner@ridenest.com | `Owner12345` |
 | Customer | customer@ridenest.com | TODO |
 
 Test card for Stripe test mode: `4242 4242 4242 4242`, any future expiry date, any CVC, any postal code.
@@ -103,7 +103,7 @@ Anything starting with `NEXT_PUBLIC_` is visible to everyone, so never put a sec
 
 ## Deploy
 
-The client and the server are two Vercel projects. Deploy the server first, then set `API_URL` to the live server on the client project and deploy. Set the server's `CLIENT_URL` and `SERVER_URL` to the live URLs and redeploy it, because variables apply only to new deployments.
+The client and the server are two Vercel projects. Deploy the server first, then set `API_URL` to the live server on the client project and deploy. Set the server's `CLIENT_URL` to the live client URL and redeploy it, because variables apply only to new deployments.
 
 ## Known limitations
 
